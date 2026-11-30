@@ -5,7 +5,7 @@ build:
     cp -r static/. dist/
 
 watch:
-    elm-live src/Main.elm -- --debug
+    elm-live src/Main.elm --pushstate --start-page=static/index.html -- --output=elm.js --debug
 
 # Build, then start the server
 run: build

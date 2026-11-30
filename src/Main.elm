@@ -1,71 +1,146 @@
 module Main exposing (main)
 
-import Browser
-import Element exposing (..)
-import Element.Input as Input
-import Html exposing (Html)
+import Browser exposing (UrlRequest(..))
+import Browser.Navigation as Nav
+import Element exposing (Element, alignBottom, alignTop, centerX, fill, height, link, maximum, padding, row, spaceEvenly, text, width)
+import Page.Home as Home
+import Route exposing (Route)
+import Url
+
+
+type Page
+    = HomePage Home.Model
+    | NotFound
 
 
 type alias Model =
-    { count : Int
-    , total : Int
-    }
-
-
-init : Model
-init =
-    { count = 0
-    , total = 0
+    { page : Page
+    , key : Nav.Key
     }
 
 
 type Msg
-    = AddToCount
-    | SubToCount
+    = HomeMsg Home.Msg
+    | LinkClicked Browser.UrlRequest
+    | UrlChanged Url.Url
 
 
-update : Msg -> Model -> Model
+init : () -> Url.Url -> Nav.Key -> ( Model, Cmd Msg )
+init _ url key =
+    changeRouteTo (Route.fromUrl url) { key = key, page = NotFound }
+
+
+changeRouteTo : Maybe Route -> Model -> ( Model, Cmd Msg )
+changeRouteTo maybeRoute model =
+    case ( maybeRoute, model.page ) of
+        ( Nothing, _ ) ->
+            ( { model | page = NotFound }, Cmd.none )
+
+        ( Just Route.Home, HomePage _ ) ->
+            ( model, Cmd.none )
+
+        ( Just Route.Home, _ ) ->
+            Home.init |> updateWith HomePage HomeMsg model
+
+
+updateWith : (subModel -> Page) -> (subMsg -> Msg) -> Model -> ( subModel, Cmd subMsg ) -> ( Model, Cmd Msg )
+updateWith toPage toMsg model ( subModel, subCmd ) =
+    ( { model | page = toPage subModel }
+    , Cmd.map toMsg subCmd
+    )
+
+
+update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
-    case msg of
-        AddToCount ->
-            { count = model.count + 1
-            , total = model.total + 1
-            }
+    case ( msg, model.page ) of
+        ( LinkClicked (Internal url), _ ) ->
+            ( model, Nav.pushUrl model.key (Url.toString url) )
 
-        SubToCount ->
-            { count = model.count - 1
-            , total = model.total + 1
-            }
+        ( LinkClicked (External href), _ ) ->
+            ( model, Nav.load href )
+
+        ( UrlChanged url, _ ) ->
+            changeRouteTo (Route.fromUrl url) model
+
+        ( HomeMsg subMsg, HomePage subModel ) ->
+            Home.update subMsg subModel |> updateWith HomePage HomeMsg model
+
+        ( _, _ ) ->
+            ( model, Cmd.none )
 
 
-view : Model -> Html Msg
+subscriptions : Model -> Sub Msg
+subscriptions _ =
+    Sub.none
+
+
+view : Model -> Browser.Document Msg
 view model =
-    layout []
-        (row
-            [ alignTop
-            , width fill
-            , spaceEvenly
+    let
+        ( title, content ) =
+            case model.page of
+                NotFound ->
+                    ( "Not Found", text "404 Not Found" )
+
+                HomePage subModel ->
+                    ( "Home", Element.map HomeMsg (Home.view subModel) )
+    in
+    { title = title
+    , body =
+        [ Element.layout
+            [ width fill
+            , height fill
             ]
-            [ el
-                [ padding 20
+            (Element.column
+                [ width fill
+                , height fill
                 ]
-                (text "Hello, elm-ui!")
-            , Input.button
-                []
-                { onPress = Just AddToCount
-                , label = text "Add 1"
-                }
-            , Input.button
-                []
-                { onPress = Just SubToCount
-                , label = text "Sub 1"
-                }
-            , text ("Number: " ++ String.fromInt model.count)
-            , text ("TBC: " ++ String.fromInt model.total)
-            ]
-        )
+                [ header
+                , content
+                , footer
+                ]
+            )
+        ]
+    }
+
+
+header : Element Msg
+header =
+    row
+        [ alignTop
+        , width (fill |> maximum 800)
+        , spaceEvenly
+        , centerX
+        ]
+        [ navBtn Route.Home "Home"
+        ]
+
+
+navBtn : Route -> String -> Element Msg
+navBtn target label =
+    link
+        [ padding 10
+        ]
+        { url = Route.toUrl target
+        , label = text label
+        }
+
+
+footer : Element Msg
+footer =
+    row
+        [ alignBottom ]
+        [ text "The footer"
+        ]
 
 
 main : Program () Model Msg
 main =
-    Browser.sandbox { init = init, update = update, view = view }
+    Browser.application
+        { init = init
+        , view = view
+        , update = update
+        , subscriptions = subscriptions
+        , onUrlChange = UrlChanged
+        , onUrlRequest = LinkClicked
+        }
