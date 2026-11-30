@@ -10585,7 +10585,9 @@ var $elm$core$Basics$never = function (_v0) {
 	}
 };
 var $elm$browser$Browser$application = _Browser_application;
-var $author$project$Main$NotFound = {$: 'NotFound'};
+var $author$project$Main$NotFound = function (a) {
+	return {$: 'NotFound', a: a};
+};
 var $author$project$Main$HomeMsg = function (a) {
 	return {$: 'HomeMsg', a: a};
 };
@@ -10615,7 +10617,9 @@ var $author$project$Main$changeRouteTo = F2(
 			return _Utils_Tuple2(
 				_Utils_update(
 					model,
-					{page: $author$project$Main$NotFound}),
+					{
+						page: $author$project$Main$NotFound(_Utils_Tuple0)
+					}),
 				$elm$core$Platform$Cmd$none);
 		} else {
 			if (_v0.b.$ === 'HomePage') {
@@ -10812,7 +10816,10 @@ var $author$project$Main$init = F3(
 		return A2(
 			$author$project$Main$changeRouteTo,
 			$author$project$Route$fromUrl(url),
-			{key: key, page: $author$project$Main$NotFound});
+			{
+				key: key,
+				page: $author$project$Main$NotFound(_Utils_Tuple0)
+			});
 	});
 var $elm$core$Platform$Sub$batch = _Platform_batch;
 var $elm$core$Platform$Sub$none = $elm$core$Platform$Sub$batch(_List_Nil);
@@ -10884,43 +10891,52 @@ var $author$project$Page$Home$update = F2(
 var $author$project$Main$update = F2(
 	function (msg, model) {
 		var _v0 = _Utils_Tuple2(msg, model.page);
-		switch (_v0.a.$) {
-			case 'LinkClicked':
-				if (_v0.a.a.$ === 'Internal') {
-					var url = _v0.a.a.a;
-					return _Utils_Tuple2(
-						model,
-						A2(
-							$elm$browser$Browser$Navigation$pushUrl,
-							model.key,
-							$elm$url$Url$toString(url)));
-				} else {
-					var href = _v0.a.a.a;
-					return _Utils_Tuple2(
-						model,
-						$elm$browser$Browser$Navigation$load(href));
-				}
-			case 'UrlChanged':
-				var url = _v0.a.a;
-				return A2(
-					$author$project$Main$changeRouteTo,
-					$author$project$Route$fromUrl(url),
-					model);
-			default:
-				if (_v0.b.$ === 'HomePage') {
-					var subMsg = _v0.a.a;
-					var subModel = _v0.b.a;
-					return A4(
-						$author$project$Main$updateWith,
-						$author$project$Main$HomePage,
-						$author$project$Main$HomeMsg,
-						model,
-						A2($author$project$Page$Home$update, subMsg, subModel));
-				} else {
-					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
-				}
+		_v0$4:
+		while (true) {
+			switch (_v0.a.$) {
+				case 'LinkClicked':
+					if (_v0.a.a.$ === 'Internal') {
+						var url = _v0.a.a.a;
+						return _Utils_Tuple2(
+							model,
+							A2(
+								$elm$browser$Browser$Navigation$pushUrl,
+								model.key,
+								$elm$url$Url$toString(url)));
+					} else {
+						var href = _v0.a.a.a;
+						return _Utils_Tuple2(
+							model,
+							$elm$browser$Browser$Navigation$load(href));
+					}
+				case 'UrlChanged':
+					var url = _v0.a.a;
+					return A2(
+						$author$project$Main$changeRouteTo,
+						$author$project$Route$fromUrl(url),
+						model);
+				case 'HomeMsg':
+					if (_v0.b.$ === 'HomePage') {
+						var subMsg = _v0.a.a;
+						var subModel = _v0.b.a;
+						return A4(
+							$author$project$Main$updateWith,
+							$author$project$Main$HomePage,
+							$author$project$Main$HomeMsg,
+							model,
+							A2($author$project$Page$Home$update, subMsg, subModel));
+					} else {
+						break _v0$4;
+					}
+				default:
+					break _v0$4;
+			}
 		}
+		return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 	});
+var $author$project$Main$NotFoundMsg = function (a) {
+	return {$: 'NotFoundMsg', a: a};
+};
 var $mdgriffith$elm_ui$Internal$Model$Unkeyed = function (a) {
 	return {$: 'Unkeyed', a: a};
 };
@@ -16938,18 +16954,27 @@ var $author$project$Page$Home$view = function (model) {
 						]))
 				])));
 };
+var $author$project$Page$NotFound$view = function (_v0) {
+	return _Utils_Tuple2(
+		'Not Found',
+		$mdgriffith$elm_ui$Element$text('404 Not Found'));
+};
 var $author$project$Main$view = function (model) {
 	var _v0 = function () {
 		var _v1 = model.page;
 		if (_v1.$ === 'NotFound') {
-			return _Utils_Tuple2(
-				'Not Found',
-				$mdgriffith$elm_ui$Element$text('404 Not Found'));
-		} else {
 			var subModel = _v1.a;
-			var _v2 = $author$project$Page$Home$view(subModel);
+			var _v2 = $author$project$Page$NotFound$view(subModel);
 			var t = _v2.a;
 			var c = _v2.b;
+			return _Utils_Tuple2(
+				t,
+				A2($mdgriffith$elm_ui$Element$map, $author$project$Main$NotFoundMsg, c));
+		} else {
+			var subModel = _v1.a;
+			var _v3 = $author$project$Page$Home$view(subModel);
+			var t = _v3.a;
+			var c = _v3.b;
 			return _Utils_Tuple2(
 				t,
 				A2($mdgriffith$elm_ui$Element$map, $author$project$Main$HomeMsg, c));
@@ -16983,4 +17008,4 @@ var $author$project$Main$view = function (model) {
 var $author$project$Main$main = $elm$browser$Browser$application(
 	{init: $author$project$Main$init, onUrlChange: $author$project$Main$UrlChanged, onUrlRequest: $author$project$Main$LinkClicked, subscriptions: $author$project$Main$subscriptions, update: $author$project$Main$update, view: $author$project$Main$view});
 _Platform_export({'Main':{'init':$author$project$Main$main(
-	$elm$json$Json$Decode$succeed(_Utils_Tuple0))({"versions":{"elm":"0.19.2"},"types":{"message":"Main.Msg","aliases":{"Url.Url":{"args":[],"type":"{ protocol : Url.Protocol, host : String.String, port_ : Maybe.Maybe Basics.Int, path : String.String, query : Maybe.Maybe String.String, fragment : Maybe.Maybe String.String }"}},"unions":{"Main.Msg":{"args":[],"tags":{"HomeMsg":["Page.Home.Msg"],"LinkClicked":["Browser.UrlRequest"],"UrlChanged":["Url.Url"]}},"Basics.Int":{"args":[],"tags":{"Int":[]}},"Maybe.Maybe":{"args":["a"],"tags":{"Just":["a"],"Nothing":[]}},"Page.Home.Msg":{"args":[],"tags":{"Inc":[],"Dec":[]}},"Url.Protocol":{"args":[],"tags":{"Http":[],"Https":[]}},"String.String":{"args":[],"tags":{"String":[]}},"Browser.UrlRequest":{"args":[],"tags":{"Internal":["Url.Url"],"External":["String.String"]}}}}})}});}(this));
+	$elm$json$Json$Decode$succeed(_Utils_Tuple0))({"versions":{"elm":"0.19.2"},"types":{"message":"Main.Msg","aliases":{"Page.NotFound.Msg":{"args":[],"type":"()"},"Url.Url":{"args":[],"type":"{ protocol : Url.Protocol, host : String.String, port_ : Maybe.Maybe Basics.Int, path : String.String, query : Maybe.Maybe String.String, fragment : Maybe.Maybe String.String }"}},"unions":{"Main.Msg":{"args":[],"tags":{"HomeMsg":["Page.Home.Msg"],"NotFoundMsg":["Page.NotFound.Msg"],"LinkClicked":["Browser.UrlRequest"],"UrlChanged":["Url.Url"]}},"Basics.Int":{"args":[],"tags":{"Int":[]}},"Maybe.Maybe":{"args":["a"],"tags":{"Just":["a"],"Nothing":[]}},"Page.Home.Msg":{"args":[],"tags":{"Inc":[],"Dec":[]}},"Url.Protocol":{"args":[],"tags":{"Http":[],"Https":[]}},"String.String":{"args":[],"tags":{"String":[]}},"Browser.UrlRequest":{"args":[],"tags":{"Internal":["Url.Url"],"External":["String.String"]}}}}})}});}(this));

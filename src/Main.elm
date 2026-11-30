@@ -4,13 +4,14 @@ import Browser exposing (UrlRequest(..))
 import Browser.Navigation as Nav
 import Element exposing (Element, alignBottom, alignTop, centerX, fill, height, link, maximum, padding, row, spaceEvenly, text, width)
 import Page.Home as Home
+import Page.NotFound as NotFound
 import Route exposing (Route)
 import Url
 
 
 type Page
     = HomePage Home.Model
-    | NotFound
+    | NotFound NotFound.Model
 
 
 type alias Model =
@@ -21,20 +22,21 @@ type alias Model =
 
 type Msg
     = HomeMsg Home.Msg
+    | NotFoundMsg NotFound.Msg
     | LinkClicked Browser.UrlRequest
     | UrlChanged Url.Url
 
 
 init : () -> Url.Url -> Nav.Key -> ( Model, Cmd Msg )
 init _ url key =
-    changeRouteTo (Route.fromUrl url) { key = key, page = NotFound }
+    changeRouteTo (Route.fromUrl url) { key = key, page = NotFound () }
 
 
 changeRouteTo : Maybe Route -> Model -> ( Model, Cmd Msg )
 changeRouteTo maybeRoute model =
     case ( maybeRoute, model.page ) of
         ( Nothing, _ ) ->
-            ( { model | page = NotFound }, Cmd.none )
+            ( { model | page = NotFound () }, Cmd.none )
 
         ( Just Route.Home, HomePage _ ) ->
             ( model, Cmd.none )
@@ -79,8 +81,12 @@ view model =
     let
         ( title, content ) =
             case model.page of
-                NotFound ->
-                    ( "Not Found", text "404 Not Found" )
+                NotFound subModel ->
+                    let
+                        ( t, c ) =
+                            NotFound.view subModel
+                    in
+                    ( t, Element.map NotFoundMsg c )
 
                 HomePage subModel ->
                     let
