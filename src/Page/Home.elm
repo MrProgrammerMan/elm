@@ -30,9 +30,10 @@ update msg model =
             ( { model | num = model.num - 1 }, Cmd.none )
 
 
-view : Model -> Element Msg
+view : Model -> ( String, Element Msg )
 view model =
-    column
+    ( "Home"
+    , column
         [ width (px 300)
         , centerX
         ]
@@ -43,6 +44,7 @@ view model =
             , cntBtn Dec "-"
             ]
         ]
+    )
 
 
 cntBtn : Msg -> String -> Element Msg

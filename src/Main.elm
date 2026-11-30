@@ -83,7 +83,11 @@ view model =
                     ( "Not Found", text "404 Not Found" )
 
                 HomePage subModel ->
-                    ( "Home", Element.map HomeMsg (Home.view subModel) )
+                    let
+                        ( t, c ) =
+                            Home.view subModel
+                    in
+                    ( t, Element.map HomeMsg c )
     in
     { title = title
     , body =

@@ -16914,27 +16914,29 @@ var $mdgriffith$elm_ui$Internal$Model$Px = function (a) {
 };
 var $mdgriffith$elm_ui$Element$px = $mdgriffith$elm_ui$Internal$Model$Px;
 var $author$project$Page$Home$view = function (model) {
-	return A2(
-		$mdgriffith$elm_ui$Element$column,
-		_List_fromArray(
-			[
-				$mdgriffith$elm_ui$Element$width(
-				$mdgriffith$elm_ui$Element$px(300)),
-				$mdgriffith$elm_ui$Element$centerX
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$mdgriffith$elm_ui$Element$row,
-				_List_Nil,
-				_List_fromArray(
-					[
-						A2($author$project$Page$Home$cntBtn, $author$project$Page$Home$Inc, '+'),
-						$mdgriffith$elm_ui$Element$text(
-						$elm$core$String$fromInt(model.num)),
-						A2($author$project$Page$Home$cntBtn, $author$project$Page$Home$Dec, '-')
-					]))
-			]));
+	return _Utils_Tuple2(
+		'Home',
+		A2(
+			$mdgriffith$elm_ui$Element$column,
+			_List_fromArray(
+				[
+					$mdgriffith$elm_ui$Element$width(
+					$mdgriffith$elm_ui$Element$px(300)),
+					$mdgriffith$elm_ui$Element$centerX
+				]),
+			_List_fromArray(
+				[
+					A2(
+					$mdgriffith$elm_ui$Element$row,
+					_List_Nil,
+					_List_fromArray(
+						[
+							A2($author$project$Page$Home$cntBtn, $author$project$Page$Home$Inc, '+'),
+							$mdgriffith$elm_ui$Element$text(
+							$elm$core$String$fromInt(model.num)),
+							A2($author$project$Page$Home$cntBtn, $author$project$Page$Home$Dec, '-')
+						]))
+				])));
 };
 var $author$project$Main$view = function (model) {
 	var _v0 = function () {
@@ -16945,12 +16947,12 @@ var $author$project$Main$view = function (model) {
 				$mdgriffith$elm_ui$Element$text('404 Not Found'));
 		} else {
 			var subModel = _v1.a;
+			var _v2 = $author$project$Page$Home$view(subModel);
+			var t = _v2.a;
+			var c = _v2.b;
 			return _Utils_Tuple2(
-				'Home',
-				A2(
-					$mdgriffith$elm_ui$Element$map,
-					$author$project$Main$HomeMsg,
-					$author$project$Page$Home$view(subModel)));
+				t,
+				A2($mdgriffith$elm_ui$Element$map, $author$project$Main$HomeMsg, c));
 		}
 	}();
 	var title = _v0.a;
