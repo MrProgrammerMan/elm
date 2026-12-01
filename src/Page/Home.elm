@@ -2,7 +2,6 @@ module Page.Home exposing (Model, Msg, init, update, view)
 
 import Element exposing (Element, centerX, column, padding, px, row, text, width)
 import Element.Input exposing (button)
-import Html exposing (label)
 
 
 type alias Model =
@@ -20,7 +19,7 @@ type Msg
     | Dec
 
 
-update : Msg -> Model -> ( Model, Cmd msg )
+update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
         Inc ->

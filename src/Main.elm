@@ -9,9 +9,13 @@ import Route exposing (Route)
 import Url
 
 
+
+--- TYPES ---
+
+
 type Page
     = HomePage Home.Model
-    | NotFound NotFound.Model
+    | NotFoundPage NotFound.Model
 
 
 type alias Model =
@@ -21,22 +25,32 @@ type alias Model =
 
 
 type Msg
-    = HomeMsg Home.Msg
-    | NotFoundMsg NotFound.Msg
-    | LinkClicked Browser.UrlRequest
+    = LinkClicked Browser.UrlRequest
     | UrlChanged Url.Url
+    | HomeMsg Home.Msg
+    | NotFoundMsg NotFound.Msg
+
+
+
+--- INIT ---
 
 
 init : () -> Url.Url -> Nav.Key -> ( Model, Cmd Msg )
 init _ url key =
-    changeRouteTo (Route.fromUrl url) { key = key, page = NotFound () }
+    changeRouteTo
+        (Route.fromUrl url)
+        { key = key, page = NotFoundPage (Tuple.first NotFound.init) }
+
+
+
+--- UPDATE ---
 
 
 changeRouteTo : Maybe Route -> Model -> ( Model, Cmd Msg )
 changeRouteTo maybeRoute model =
     case ( maybeRoute, model.page ) of
         ( Nothing, _ ) ->
-            ( { model | page = NotFound () }, Cmd.none )
+            NotFound.init |> updateWith NotFoundPage NotFoundMsg model
 
         ( Just Route.Home, HomePage _ ) ->
             ( model, Cmd.none )
@@ -46,9 +60,9 @@ changeRouteTo maybeRoute model =
 
 
 updateWith : (subModel -> Page) -> (subMsg -> Msg) -> Model -> ( subModel, Cmd subMsg ) -> ( Model, Cmd Msg )
-updateWith toPage toMsg model ( subModel, subCmd ) =
-    ( { model | page = toPage subModel }
-    , Cmd.map toMsg subCmd
+updateWith liftPage liftMsg model ( subModel, subCmd ) =
+    ( { model | page = liftPage subModel }
+    , Cmd.map liftMsg subCmd
     )
 
 
@@ -67,13 +81,23 @@ update msg model =
         ( HomeMsg subMsg, HomePage subModel ) ->
             Home.update subMsg subModel |> updateWith HomePage HomeMsg model
 
+        ( NotFoundMsg subMsg, NotFoundPage subModel ) ->
+            NotFound.update subMsg subModel |> updateWith NotFoundPage NotFoundMsg model
+
+        -- A message for another page
         ( _, _ ) ->
             ( model, Cmd.none )
 
 
-subscriptions : Model -> Sub Msg
-subscriptions _ =
-    Sub.none
+
+--- VIEW ---
+
+
+viewWith : (subMsg -> Msg) -> ( String, Element subMsg ) -> ( String, Element Msg )
+viewWith liftMsg ( title, subView ) =
+    ( title
+    , Element.map liftMsg subView
+    )
 
 
 view : Model -> Browser.Document Msg
@@ -81,19 +105,11 @@ view model =
     let
         ( title, content ) =
             case model.page of
-                NotFound subModel ->
-                    let
-                        ( t, c ) =
-                            NotFound.view subModel
-                    in
-                    ( t, Element.map NotFoundMsg c )
+                NotFoundPage subModel ->
+                    NotFound.view subModel |> viewWith NotFoundMsg
 
                 HomePage subModel ->
-                    let
-                        ( t, c ) =
-                            Home.view subModel
-                    in
-                    ( t, Element.map HomeMsg c )
+                    Home.view subModel |> viewWith HomeMsg
     in
     { title = title
     , body =
@@ -150,7 +166,7 @@ main =
         { init = init
         , view = view
         , update = update
-        , subscriptions = subscriptions
+        , subscriptions = \_ -> Sub.none
         , onUrlChange = UrlChanged
         , onUrlRequest = LinkClicked
         }

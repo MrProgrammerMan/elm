@@ -10585,8 +10585,8 @@ var $elm$core$Basics$never = function (_v0) {
 	}
 };
 var $elm$browser$Browser$application = _Browser_application;
-var $author$project$Main$NotFound = function (a) {
-	return {$: 'NotFound', a: a};
+var $author$project$Main$NotFoundPage = function (a) {
+	return {$: 'NotFoundPage', a: a};
 };
 var $author$project$Main$HomeMsg = function (a) {
 	return {$: 'HomeMsg', a: a};
@@ -10594,33 +10594,31 @@ var $author$project$Main$HomeMsg = function (a) {
 var $author$project$Main$HomePage = function (a) {
 	return {$: 'HomePage', a: a};
 };
+var $author$project$Main$NotFoundMsg = function (a) {
+	return {$: 'NotFoundMsg', a: a};
+};
 var $author$project$Page$Home$init = _Utils_Tuple2(
 	{num: 0},
 	$elm$core$Platform$Cmd$none);
+var $author$project$Page$NotFound$init = _Utils_Tuple2(_Utils_Tuple0, $elm$core$Platform$Cmd$none);
 var $author$project$Main$updateWith = F4(
-	function (toPage, toMsg, model, _v0) {
+	function (liftPage, liftMsg, model, _v0) {
 		var subModel = _v0.a;
 		var subCmd = _v0.b;
 		return _Utils_Tuple2(
 			_Utils_update(
 				model,
 				{
-					page: toPage(subModel)
+					page: liftPage(subModel)
 				}),
-			A2($elm$core$Platform$Cmd$map, toMsg, subCmd));
+			A2($elm$core$Platform$Cmd$map, liftMsg, subCmd));
 	});
 var $author$project$Main$changeRouteTo = F2(
 	function (maybeRoute, model) {
 		var _v0 = _Utils_Tuple2(maybeRoute, model.page);
 		if (_v0.a.$ === 'Nothing') {
 			var _v1 = _v0.a;
-			return _Utils_Tuple2(
-				_Utils_update(
-					model,
-					{
-						page: $author$project$Main$NotFound(_Utils_Tuple0)
-					}),
-				$elm$core$Platform$Cmd$none);
+			return A4($author$project$Main$updateWith, $author$project$Main$NotFoundPage, $author$project$Main$NotFoundMsg, model, $author$project$Page$NotFound$init);
 		} else {
 			if (_v0.b.$ === 'HomePage') {
 				var _v2 = _v0.a.a;
@@ -10818,14 +10816,11 @@ var $author$project$Main$init = F3(
 			$author$project$Route$fromUrl(url),
 			{
 				key: key,
-				page: $author$project$Main$NotFound(_Utils_Tuple0)
+				page: $author$project$Main$NotFoundPage($author$project$Page$NotFound$init.a)
 			});
 	});
 var $elm$core$Platform$Sub$batch = _Platform_batch;
 var $elm$core$Platform$Sub$none = $elm$core$Platform$Sub$batch(_List_Nil);
-var $author$project$Main$subscriptions = function (_v0) {
-	return $elm$core$Platform$Sub$none;
-};
 var $elm$browser$Browser$Navigation$load = _Browser_load;
 var $elm$browser$Browser$Navigation$pushUrl = _Browser_pushUrl;
 var $elm$url$Url$addPort = F2(
@@ -10888,10 +10883,14 @@ var $author$project$Page$Home$update = F2(
 				$elm$core$Platform$Cmd$none);
 		}
 	});
+var $author$project$Page$NotFound$update = F2(
+	function (_v0, _v1) {
+		return _Utils_Tuple2(_Utils_Tuple0, $elm$core$Platform$Cmd$none);
+	});
 var $author$project$Main$update = F2(
 	function (msg, model) {
 		var _v0 = _Utils_Tuple2(msg, model.page);
-		_v0$4:
+		_v0$5:
 		while (true) {
 			switch (_v0.a.$) {
 				case 'LinkClicked':
@@ -10926,17 +10925,25 @@ var $author$project$Main$update = F2(
 							model,
 							A2($author$project$Page$Home$update, subMsg, subModel));
 					} else {
-						break _v0$4;
+						break _v0$5;
 					}
 				default:
-					break _v0$4;
+					if (_v0.b.$ === 'NotFoundPage') {
+						var subMsg = _v0.a.a;
+						var subModel = _v0.b.a;
+						return A4(
+							$author$project$Main$updateWith,
+							$author$project$Main$NotFoundPage,
+							$author$project$Main$NotFoundMsg,
+							model,
+							A2($author$project$Page$NotFound$update, subMsg, subModel));
+					} else {
+						break _v0$5;
+					}
 			}
 		}
 		return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 	});
-var $author$project$Main$NotFoundMsg = function (a) {
-	return {$: 'NotFoundMsg', a: a};
-};
 var $mdgriffith$elm_ui$Internal$Model$Unkeyed = function (a) {
 	return {$: 'Unkeyed', a: a};
 };
@@ -16749,38 +16756,6 @@ var $mdgriffith$elm_ui$Element$layoutWith = F3(
 	});
 var $mdgriffith$elm_ui$Element$layout = $mdgriffith$elm_ui$Element$layoutWith(
 	{options: _List_Nil});
-var $mdgriffith$elm_ui$Internal$Model$Empty = {$: 'Empty'};
-var $mdgriffith$elm_ui$Internal$Model$map = F2(
-	function (fn, el) {
-		switch (el.$) {
-			case 'Styled':
-				var styled = el.a;
-				return $mdgriffith$elm_ui$Internal$Model$Styled(
-					{
-						html: F2(
-							function (add, context) {
-								return A2(
-									$elm$virtual_dom$VirtualDom$map,
-									fn,
-									A2(styled.html, add, context));
-							}),
-						styles: styled.styles
-					});
-			case 'Unstyled':
-				var html = el.a;
-				return $mdgriffith$elm_ui$Internal$Model$Unstyled(
-					A2(
-						$elm$core$Basics$composeL,
-						$elm$virtual_dom$VirtualDom$map(fn),
-						html));
-			case 'Text':
-				var str = el.a;
-				return $mdgriffith$elm_ui$Internal$Model$Text(str);
-			default:
-				return $mdgriffith$elm_ui$Internal$Model$Empty;
-		}
-	});
-var $mdgriffith$elm_ui$Element$map = $mdgriffith$elm_ui$Internal$Model$map;
 var $author$project$Page$Home$Dec = {$: 'Dec'};
 var $author$project$Page$Home$Inc = {$: 'Inc'};
 var $mdgriffith$elm_ui$Internal$Model$Button = {$: 'Button'};
@@ -16959,25 +16934,61 @@ var $author$project$Page$NotFound$view = function (_v0) {
 		'Not Found',
 		$mdgriffith$elm_ui$Element$text('404 Not Found'));
 };
+var $mdgriffith$elm_ui$Internal$Model$Empty = {$: 'Empty'};
+var $mdgriffith$elm_ui$Internal$Model$map = F2(
+	function (fn, el) {
+		switch (el.$) {
+			case 'Styled':
+				var styled = el.a;
+				return $mdgriffith$elm_ui$Internal$Model$Styled(
+					{
+						html: F2(
+							function (add, context) {
+								return A2(
+									$elm$virtual_dom$VirtualDom$map,
+									fn,
+									A2(styled.html, add, context));
+							}),
+						styles: styled.styles
+					});
+			case 'Unstyled':
+				var html = el.a;
+				return $mdgriffith$elm_ui$Internal$Model$Unstyled(
+					A2(
+						$elm$core$Basics$composeL,
+						$elm$virtual_dom$VirtualDom$map(fn),
+						html));
+			case 'Text':
+				var str = el.a;
+				return $mdgriffith$elm_ui$Internal$Model$Text(str);
+			default:
+				return $mdgriffith$elm_ui$Internal$Model$Empty;
+		}
+	});
+var $mdgriffith$elm_ui$Element$map = $mdgriffith$elm_ui$Internal$Model$map;
+var $author$project$Main$viewWith = F2(
+	function (liftMsg, _v0) {
+		var title = _v0.a;
+		var subView = _v0.b;
+		return _Utils_Tuple2(
+			title,
+			A2($mdgriffith$elm_ui$Element$map, liftMsg, subView));
+	});
 var $author$project$Main$view = function (model) {
 	var _v0 = function () {
 		var _v1 = model.page;
-		if (_v1.$ === 'NotFound') {
+		if (_v1.$ === 'NotFoundPage') {
 			var subModel = _v1.a;
-			var _v2 = $author$project$Page$NotFound$view(subModel);
-			var t = _v2.a;
-			var c = _v2.b;
-			return _Utils_Tuple2(
-				t,
-				A2($mdgriffith$elm_ui$Element$map, $author$project$Main$NotFoundMsg, c));
+			return A2(
+				$author$project$Main$viewWith,
+				$author$project$Main$NotFoundMsg,
+				$author$project$Page$NotFound$view(subModel));
 		} else {
 			var subModel = _v1.a;
-			var _v3 = $author$project$Page$Home$view(subModel);
-			var t = _v3.a;
-			var c = _v3.b;
-			return _Utils_Tuple2(
-				t,
-				A2($mdgriffith$elm_ui$Element$map, $author$project$Main$HomeMsg, c));
+			return A2(
+				$author$project$Main$viewWith,
+				$author$project$Main$HomeMsg,
+				$author$project$Page$Home$view(subModel));
 		}
 	}();
 	var title = _v0.a;
@@ -17006,6 +17017,15 @@ var $author$project$Main$view = function (model) {
 	};
 };
 var $author$project$Main$main = $elm$browser$Browser$application(
-	{init: $author$project$Main$init, onUrlChange: $author$project$Main$UrlChanged, onUrlRequest: $author$project$Main$LinkClicked, subscriptions: $author$project$Main$subscriptions, update: $author$project$Main$update, view: $author$project$Main$view});
+	{
+		init: $author$project$Main$init,
+		onUrlChange: $author$project$Main$UrlChanged,
+		onUrlRequest: $author$project$Main$LinkClicked,
+		subscriptions: function (_v0) {
+			return $elm$core$Platform$Sub$none;
+		},
+		update: $author$project$Main$update,
+		view: $author$project$Main$view
+	});
 _Platform_export({'Main':{'init':$author$project$Main$main(
-	$elm$json$Json$Decode$succeed(_Utils_Tuple0))({"versions":{"elm":"0.19.2"},"types":{"message":"Main.Msg","aliases":{"Page.NotFound.Msg":{"args":[],"type":"()"},"Url.Url":{"args":[],"type":"{ protocol : Url.Protocol, host : String.String, port_ : Maybe.Maybe Basics.Int, path : String.String, query : Maybe.Maybe String.String, fragment : Maybe.Maybe String.String }"}},"unions":{"Main.Msg":{"args":[],"tags":{"HomeMsg":["Page.Home.Msg"],"NotFoundMsg":["Page.NotFound.Msg"],"LinkClicked":["Browser.UrlRequest"],"UrlChanged":["Url.Url"]}},"Basics.Int":{"args":[],"tags":{"Int":[]}},"Maybe.Maybe":{"args":["a"],"tags":{"Just":["a"],"Nothing":[]}},"Page.Home.Msg":{"args":[],"tags":{"Inc":[],"Dec":[]}},"Url.Protocol":{"args":[],"tags":{"Http":[],"Https":[]}},"String.String":{"args":[],"tags":{"String":[]}},"Browser.UrlRequest":{"args":[],"tags":{"Internal":["Url.Url"],"External":["String.String"]}}}}})}});}(this));
+	$elm$json$Json$Decode$succeed(_Utils_Tuple0))({"versions":{"elm":"0.19.2"},"types":{"message":"Main.Msg","aliases":{"Page.NotFound.Msg":{"args":[],"type":"()"},"Url.Url":{"args":[],"type":"{ protocol : Url.Protocol, host : String.String, port_ : Maybe.Maybe Basics.Int, path : String.String, query : Maybe.Maybe String.String, fragment : Maybe.Maybe String.String }"}},"unions":{"Main.Msg":{"args":[],"tags":{"LinkClicked":["Browser.UrlRequest"],"UrlChanged":["Url.Url"],"HomeMsg":["Page.Home.Msg"],"NotFoundMsg":["Page.NotFound.Msg"]}},"Basics.Int":{"args":[],"tags":{"Int":[]}},"Maybe.Maybe":{"args":["a"],"tags":{"Just":["a"],"Nothing":[]}},"Page.Home.Msg":{"args":[],"tags":{"Inc":[],"Dec":[]}},"Url.Protocol":{"args":[],"tags":{"Http":[],"Https":[]}},"String.String":{"args":[],"tags":{"String":[]}},"Browser.UrlRequest":{"args":[],"tags":{"Internal":["Url.Url"],"External":["String.String"]}}}}})}});}(this));
