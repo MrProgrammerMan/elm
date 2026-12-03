@@ -3,6 +3,7 @@ module Main exposing (main)
 import Browser exposing (UrlRequest(..))
 import Browser.Navigation as Nav
 import Element exposing (Element, alignBottom, alignTop, centerX, fill, height, link, maximum, padding, row, spaceEvenly, text, width)
+import Element.Font as Font exposing (Font, size)
 import Page.Home as Home
 import Page.NotFound as NotFound
 import Route exposing (Route)
@@ -116,6 +117,7 @@ view model =
         [ Element.layout
             [ width fill
             , height fill
+            , Font.family [ Font.typeface "JetBrains Mono", Font.monospace ]
             ]
             (Element.column
                 [ width fill
@@ -134,18 +136,20 @@ header : Element Msg
 header =
     row
         [ alignTop
-        , width (fill |> maximum 800)
-        , spaceEvenly
-        , centerX
         ]
         [ navBtn Route.Home "Home"
+        , navBtn Route.Home "About"
+        , navBtn Route.Home "Portfolio"
+        , navBtn Route.Home "Contact"
+        , navBtn Route.Home "Blog"
         ]
 
 
 navBtn : Route -> String -> Element Msg
 navBtn target label =
     link
-        [ padding 10
+        [ padding 15
+        , size 14
         ]
         { url = Route.toUrl target
         , label = text label

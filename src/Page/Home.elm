@@ -1,6 +1,7 @@
 module Page.Home exposing (Model, Msg, init, update, view)
 
-import Element exposing (Element, centerX, column, padding, px, row, text, width)
+import Element exposing (Element, centerX, column, el, fill, link, maximum, padding, paragraph, px, row, text, width)
+import Element.Font exposing (size)
 import Element.Input exposing (button)
 
 
@@ -33,14 +34,24 @@ view : Model -> ( String, Element Msg )
 view model =
     ( "Home"
     , column
-        [ width (px 300)
+        [ width (fill |> maximum 1200)
         , centerX
         ]
-        [ row
+        [ column
             []
-            [ cntBtn Inc "+"
-            , text (String.fromInt model.num)
-            , cntBtn Dec "-"
+            [ row
+                []
+                [ column
+                    []
+                    [ el [ size 40 ] (text "Hello, I'm Jonas")
+                    , paragraph
+                        []
+                        [ text "I study "
+                        , link [] { url = "https://oslomet.no/studier/tkd/dataingenior/", label = text "Software Engineerig at OsloMet" }
+                        , text ", a course focusing on programming, mathematics, design philosophy and collaboration."
+                        ]
+                    ]
+                ]
             ]
         ]
     )
